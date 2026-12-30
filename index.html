@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#167a4a">
+  <meta name="description" content="SariScan — scan smart, shop better, manage easier.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <title>SariScan</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="SariScan home"><span class="brand-mark">S</span><span>SariScan</span></a>
+      <div class="top-actions">
+        <span id="connectionStatus" class="status-pill">● Online</span>
+        <button id="languageBtn" class="icon-btn" aria-label="Change language">EN</button>
+        <button id="profileBtn" class="avatar" aria-label="Profile">U</button>
+      </div>
+    </header>
+
+    <main id="appMain">
+      <section id="authView" class="auth-wrap">
+        <div class="auth-card">
+          <div class="brand large"><span class="brand-mark">S</span><span>SariScan</span></div>
+          <p class="muted">Scan Smart. Shop Better. Manage Easier.</p>
+          <div class="notice">Local-first MVP. Your data is saved on this device. Cloud sign-in is enabled only after Firebase is configured.</div>
+          <label>Email <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email"></label>
+          <label>Password <input id="passwordInput" type="password" placeholder="Enter password" autocomplete="current-password"></label>
+          <div class="row gap">
+            <button id="passwordToggle" class="btn secondary">Show</button>
+            <button id="loginBtn" class="btn primary grow">Continue</button>
+          </div>
+          <button id="guestBtn" class="btn text-btn">Open local workspace</button>
+          <p id="authMessage" class="small muted">Firebase authentication is not configured yet.</p>
+        </div>
+      </section>
+
+      <section id="workspace" hidden>
+        <div class="welcome-row">
+          <div><p class="eyebrow" id="welcomeEyebrow">YOUR WORKSPACE</p><h1 id="welcomeTitle">Good day!</h1><p class="muted" id="welcomeSub">Everything you need, in one place.</p></div>
+          <button id="modeBtn" class="mode-switch">Household Mode ▾</button>
+        </div>
+
+        <div id="modeMenu" class="mode-menu" hidden>
+          <button data-mode="household">🏠 Household Mode</button>
+          <button data-mode="store">🏪 Store Mode</button>
+        </div>
+
+        <section id="homePage" class="page">
+          <div class="hero-card">
+            <div><p class="eyebrow light" id="heroLabel">HOUSEHOLD OVERVIEW</p><h2 id="heroValue">₱0.00</h2><p id="heroCaption">Recorded spending this month</p></div>
+            <div class="hero-icon">▣</div>
+          </div>
+          <div class="section-heading"><h2 id="quickTitle">Quick actions</h2></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-go="scan"><span>▦</span><b id="quickScan">Scan product</b><small>Use your camera</small></button>
+            <button class="quick-card" data-go="products"><span>＋</span><b id="quickProduct">Add product</b><small>Save an item</small></button>
+            <button class="quick-card" data-go="transactions"><span>↗</span><b id="quickTransactions">Transactions</b><small>View records</small></button>
+            <button class="quick-card" data-go="settings"><span>⚙</span><b id="quickSettings">Settings</b><small>Manage workspace</small></button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><span id="statOneLabel">Saved products</span><strong id="statProducts">0</strong></article>
+            <article class="stat-card"><span id="statTwoLabel">Transactions</span><strong id="statTransactions">0</strong></article>
+            <article class="stat-card"><span id="statThreeLabel">Shopping list</span><strong id="statShopping">0</strong></article>
+          </div>
+          <div class="section-heading"><h2 id="recentTitle">Recent activity</h2><button class="link-btn" data-go="transactions">View all</button></div>
+          <div id="recentActivity" class="list-card"><p class="empty">No activity yet. Scan or add your first product.</p></div>
+          <div id="alerts" class="alerts"></div>
+        </section>
+
+        <section id="scanPage" class="page" hidden>
+          <div class="page-heading"><div><p class="eyebrow">PRODUCT LOOKUP</p><h1 id="scanHeading">Barcode scanner</h1></div></div>
+          <div class="scanner-card">
+            <video id="cameraVideo" playsinline muted></video>
+            <div id="scanOverlay" class="scan-overlay"><div class="scan-frame"></div><span id="scanHint">Place a barcode inside the frame</span></div>
+          </div>
+          <div class="row gap wrap">
+            <button id="startScanBtn" class="btn primary grow">Start camera</button>
+            <button id="stopScanBtn" class="btn secondary" disabled>Stop</button>
+            <button id="torchBtn" class="btn secondary" disabled>Flashlight</button>
+          </div>
+          <div class="divider-label">OR ENTER BARCODE MANUALLY</div>
+          <div class="row gap"><input id="manualBarcode" inputmode="numeric" placeholder="Enter barcode number"><button id="manualScanBtn" class="btn primary">Find</button></div>
+          <p id="scanMessage" class="small muted">Camera scanning requires HTTPS or localhost and browser support for BarcodeDetector.</p>
+          <div id="scanResult"></div>
+        </section>
+
+        <section id="productsPage" class="page" hidden>
+          <div class="page-heading"><div><p class="eyebrow">CATALOG</p><h1 id="productsHeading">Products</h1></div><button id="addProductBtn" class="btn primary">＋ Add</button></div>
+          <div class="search-row"><input id="productSearch" placeholder="Search name, brand, or barcode"><select id="categoryFilter"><option value="">All categories</option></select></div>
+          <div id="productList" class="product-list"></div>
+        </section>
+
+        <section id="transactionsPage" class="page" hidden>
+          <div class="page-heading"><div><p class="eyebrow">RECORDS</p><h1 id="transactionsHeading">Transactions</h1></div><button id="newTransactionBtn" class="btn primary">＋ New sale</button></div>
+          <div id="transactionList" class="list-card"></div>
+        </section>
+
+        <section id="shoppingPage" class="page" hidden>
+          <div class="page-heading"><div><p class="eyebrow">HOUSEHOLD</p><h1>Shopping list</h1></div></div>
+          <div class="row gap"><input id="shoppingName" placeholder="Product name"><input id="shoppingQty" type="number" min="1" value="1" class="qty-input"><button id="addShoppingBtn" class="btn primary">Add</button></div>
+          <div id="shoppingList" class="list-card"></div>
+          <div class="total-line"><span>Estimated total</span><strong id="shoppingTotal">₱0.00</strong></div>
+          <div class="section-heading"><h2>Budget</h2></div>
+          <div class="row gap"><input id="budgetAmount" type="number" min="0" placeholder="Set budget (₱)"><button id="saveBudgetBtn" class="btn secondary">Save budget</button></div>
+          <div id="budgetPanel" class="budget-panel"></div>
+        </section>
+
+        <section id="storesPage" class="page" hidden>
+          <div class="page-heading"><div><p class="eyebrow">STORE MODE</p><h1>My stores</h1></div><button id="addStoreBtn" class="btn primary">＋ Add store</button></div>
+          <div id="storeList" class="store-list"></div>
+          <div class="notice">Each store keeps its own stock and sales. Select a store to manage its inventory.</div>
+        </section>
+
+        <section id="settingsPage" class="page" hidden>
+          <div class="page-heading"><div><p class="eyebrow">PREFERENCES</p><h1>Settings</h1></div></div>
+          <div class="settings-card">
+            <label>Display name<input id="displayName" placeholder="Your name"></label>
+            <label>Language<select id="languageSelect"><option value="en">English</option><option value="fil">Filipino</option></select></label>
+            <label>Active store<select id="activeStoreSelect"></select></label>
+            <button id="saveSettingsBtn" class="btn primary">Save settings</button>
+            <button id="exportBtn" class="btn secondary">Export local data (JSON)</button>
+            <button id="logoutBtn" class="btn danger">Log out of workspace</button>
+            <p class="small muted">This MVP stores data in this browser on this device. Do not use it as the only copy of important business records.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <nav id="bottomNav" class="bottom-nav" hidden>
+      <button data-page="home" class="active"><span>⌂</span><small>Home</small></button>
+      <button data-page="scan"><span>▦</span><small>Scan</small></button>
+      <button data-page="products"><span>▤</span><small>Products</small></button>
+      <button data-page="transactions"><span>↗</span><small>Records</small></button>
+      <button data-page="settings"><span>⚙</span><small>Settings</small></button>
+    </nav>
+  </div>
+
+  <dialog id="productDialog" class="modal">
+    <form id="productForm" method="dialog">
+      <div class="modal-head"><h2 id="productDialogTitle">Add product</h2><button type="button" class="close-btn" data-close="productDialog">×</button></div>
+      <input type="hidden" id="editProductId">
+      <label>Product name *<input id="pName" required maxlength="100"></label>
+      <label>Barcode<input id="pBarcode" inputmode="numeric" maxlength="32"></label>
+      <div class="form-grid"><label>Brand<input id="pBrand"></label><label>Category<input id="pCategory" placeholder="Grocery, Drinks..."></label></div>
+      <div class="form-grid"><label>Selling price (₱)<input id="pPrice" type="number" min="0" step=".01" value="0"></label><label>Purchase price (₱)<input id="pCost" type="number" min="0" step=".01" value="0"></label></div>
+      <label>Unit / packaging<input id="pUnit" placeholder="1 pack, 500 mL..."></label>
+      <label>Product image<input id="pImage" type="file" accept="image/*" capture="environment"></label>
+      <img id="imagePreview" class="image-preview" alt="Product preview" hidden>
+      <label>Description<textarea id="pDescription" rows="2"></textarea></label>
+      <label id="stockField">Stock quantity<input id="pStock" type="number" min="0" step="1" value="0"></label>
+      <div class="row gap"><button type="button" class="btn secondary grow" data-close="productDialog">Cancel</button><button type="submit" class="btn primary grow">Save product</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="saleDialog" class="modal">
+    <form id="saleForm" method="dialog">
+      <div class="modal-head"><h2>New transaction</h2><button type="button" class="close-btn" data-close="saleDialog">×</button></div>
+      <label>Find product<select id="saleProduct"></select></label>
+      <div class="row gap"><input id="saleQty" type="number" min="1" value="1"><button id="addSaleItemBtn" type="button" class="btn secondary">Add item</button></div>
+      <div id="saleCart" class="list-card compact"></div>
+      <div class="total-line"><span>Total</span><strong id="saleTotal">₱0.00</strong></div>
+      <label>Amount paid (₱)<input id="salePaid" type="number" min="0" step=".01" value="0"></label>
+      <p id="saleChange" class="small muted">Change: ₱0.00</p>
+      <button type="submit" class="btn primary full">Complete sale</button>
+    </form>
+  </dialog>
+
+  <dialog id="storeDialog" class="modal">
+    <form id="storeForm" method="dialog">
+      <div class="modal-head"><h2>Add store</h2><button type="button" class="close-btn" data-close="storeDialog">×</button></div>
+      <label>Store name *<input id="storeNameInput" required maxlength="80"></label>
+      <label>Store description<input id="storeDescriptionInput"></label>
+      <button type="submit" class="btn primary full">Save store</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
